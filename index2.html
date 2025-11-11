@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Coleção</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+      color: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #141414;
+      color: #00aaff;
+      text-align: center;
+      padding: 20px 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      border-bottom: 2px solid #00aaff;
+      box-shadow: 0 0 10px #0008;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #1e1e1e;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px #0006;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #00aaff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    form textarea {
+      grid-column: span 2;
+      resize: none;
+    }
+
+    form input, form select, form textarea {
+      background: #2a2a2a;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    form input:focus, form textarea:focus, form select:focus {
+      background: #333;
+      border: 1px solid #00aaff;
+    }
+
+    form button {
+      grid-column: span 2;
+      background: #00aaff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    form button:hover {
+      background: #007acc;
+    }
+
+    .lista-itens {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .item {
+      background: #262626;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 10px #0006;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 20px #00aaff44;
+    }
+
+    .item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+
+    .item .info {
+      padding: 15px;
+    }
+
+    .item h3 {
+      margin: 0;
+      color: #00aaff;
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+    }
+
+    .item p {
+      color: #ccc;
+      margin: 5px 0;
+      font-size: 0.95rem;
+    }
+
+    .botoes {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 15px;
+      border-top: 1px solid #333;
+      background: #1b1b1b;
+    }
+
+    .botoes button {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .botoes .excluir {
+      background: #ff4040;
+      color: #fff;
+    }
+
+    .botoes .excluir:hover {
+      background: #cc0000;
+    }
+
+    .no-items {
+      text-align: center;
+      color: #888;
+      margin-top: 20px;
+      font-style: italic;
+    }
+
+    @media (max-width: 600px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+      form textarea, form button {
+        grid-column: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>📦 Sistema de Coleção Pessoal</header>
+
+  <div class="container">
+    <h2>Adicionar Novo Item</h2>
+
+    <form id="formulario">
+      <input id="nome" placeholder="Nome do item" required />
+      <select id="categoria" required>
+        <option value="">Categoria</option>
+        <option>Livro / Revista</option>
+        <option>Carro de Corrida</option>
+        <option>Artigo Antigo</option>
+        <option>Outro</option>
+      </select>
+      <textarea id="descricao" placeholder="Descrição do item"></textarea>
+      <input type="file" id="imagem" accept="image/*" required />
+      <button type="button" onclick="adicionarItem()">Adicionar à Coleção</button>
+    </form>
+
+    <div class="lista-itens" id="lista"></div>
+  </div>
+
+  <script>
+    let colecao = JSON.parse(localStorage.getItem("colecao")) || [];
+
+    function salvar() {
+      localStorage.setItem("colecao", JSON.stringify(colecao));
+    }
+
+    function mostrarItens() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+
+      if (colecao.length === 0) {
+        lista.innerHTML = '<p class="no-items">Nenhum item adicionado ainda.</p>';
+        return;
+      }
+
+      colecao.forEach((item, i) => {
+        lista.innerHTML += `
+          <div class="item">
+            <img src="${item.imagem}" alt="${item.nome}" />
+            <div class="info">
+              <h3>${item.nome}</h3>
+              <p><strong>Categoria:</strong> ${item.categoria}</p>
+              <p>${item.descricao || "Sem descrição."}</p>
+            </div>
+            <div class="botoes">
+              <button class="excluir" onclick="removerItem(${i})">Excluir</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function adicionarItem() {
+      const nome = document.getElementById("nome").value.trim();
+      const categoria = document.getElementById("categoria").value.trim();
+      const descricao = document.getElementById("descricao").value.trim();
+      const imagemInput = document.getElementById("imagem");
+      const arquivo = imagemInput.files[0];
+
+      if (!nome || !categoria || !arquivo) {
+        alert("Preencha todos os campos e selecione uma imagem!");
+        return;
+      }
+
+      const leitor = new FileReader();
+      leitor.onload = function(e) {
+        const imagemBase64 = e.target.result;
+        colecao.push({ nome, categoria, descricao, imagem: imagemBase64 });
+        salvar();
+        mostrarItens();
+        document.getElementById("formulario").reset();
+      };
+      leitor.readAsDataURL(arquivo);
+    }
+
+    function removerItem(index) {
+      if (confirm("Deseja realmente excluir este item?")) {
+        colecao.splice(index, 1);
+        salvar();
+        mostrarItens();
+      }
+    }
+
+    mostrarItens();
+  </script>
+</body>
+</html>
